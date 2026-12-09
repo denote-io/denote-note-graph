@@ -1,6 +1,6 @@
 {
   "name": "@denote/plugin-note-graph",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "private": true,
   "description": "Explore bounded local connections between Markdown notes without changing vault content.",
   "license": "MIT",
@@ -28,7 +28,7 @@
     "dev": "denote-plugin dev"
   },
   "dependencies": {
-    "@denote/plugin-sdk": "github:denote-io/denote-plugin-sdk#v0.1.0",
+    "@denote/plugin-sdk": "github:denote-io/denote-plugin-sdk#v0.3.0",
     "mdast-util-from-markdown": "^2.1.0"
   },
   "devDependencies": {
@@ -36,7 +36,7 @@
     "acorn": "^8.19.0",
     "jsdom": "^31.0.1",
     "pako": "3.0.3",
-    "tar": "^7.5.23",
+    "tar": "^8.1.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "8.3.8",
