@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "id": "denote.note-graph",
   "name": "Note graph",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Explore bounded local connections between Markdown notes without changing vault content.",
   "publisher": {
     "name": "Denote",
-    "url": "https://github.com/mbianchidev/denote"
+    "url": "https://github.com/denote-io/denote"
   },
   "license": "MIT",
-  "repository": "https://github.com/mbianchidev/denote",
+  "repository": "https://github.com/denote-io/denote-note-graph",
   "icon": "icon.svg",
   "category": "knowledge-management",
   "compatibility": {

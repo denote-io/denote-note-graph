@@ -1,6 +1,6 @@
 {
   "name": "@denote/plugin-note-graph",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": true,
   "description": "Explore bounded local connections between Markdown notes without changing vault content.",
   "license": "MIT",
