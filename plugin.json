@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "denote.note-graph",
   "name": "Note graph",
-  "version": "0.1.10",
+  "version": "0.2.0",
   "description": "Explore bounded local connections between Markdown notes without changing vault content.",
   "publisher": {
     "name": "Denote",
@@ -20,6 +20,12 @@
   "permissions": [
     {
       "capability": "note-graph"
+    },
+    {
+      "capability": "sidebar"
+    },
+    {
+      "capability": "note-events"
     }
   ],
   "entrypoint": "dist/index.js",

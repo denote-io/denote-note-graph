@@ -33,7 +33,7 @@ describe("Note graph plugin activation", () => {
     expect(plugin.manifest).toMatchObject({
       id: "denote.note-graph",
       name: "Note graph",
-      version: "0.1.10",
+      version: "0.2.0",
       license: "MIT",
       category: "knowledge-management",
       compatibility: {
@@ -41,7 +41,11 @@ describe("Note graph plugin activation", () => {
         minimumDenoteVersion: "0.4.0",
         maximumDenoteVersion: "2.0.0",
       },
-      permissions: [{ capability: "note-graph" }],
+      permissions: [
+        { capability: "note-graph" },
+        { capability: "sidebar" },
+        { capability: "note-events" },
+      ],
       entrypoint: "dist/index.js",
     });
   });

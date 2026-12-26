@@ -27,4 +27,31 @@ describe("Note graph guide", () => {
     expect(guide).not.toContain("1 MiB of source per document");
     expect(guide).not.toContain("8 MiB per index request");
   });
+
+  it("documents Backlinks, its permissions, and its limits", () => {
+    for (const section of [
+      "## Purpose",
+      "## Enablement and permissions",
+      "## Usage",
+      "## Settings",
+      "## Disable behavior",
+      "## Troubleshooting",
+    ]) {
+      expect(guide.split("\n").filter((line) => line === section)).toHaveLength(
+        1,
+      );
+    }
+    expect(guide).toContain("- **Sidebar** shows the Backlinks view");
+    expect(guide).toContain("- **Note events** tells the plugin which notes");
+    expect(guide).toContain("Without them the graph still\nworks");
+    expect(guide).toContain("mention searches stay on the device");
+    expect(guide).toContain("open Note graph once");
+    expect(guide).toContain(
+      "at most 200 linking notes, 200 mention lines, and 5 lines from\nany one note",
+    );
+    expect(guide).toContain("excerpts of at most 120 characters");
+    expect(guide).toContain("a plugin sidebar cannot contain\nlinks");
+    expect(guide).toContain("**Delete saved data**");
+    expect(guide).not.toContain("\u2014");
+  });
 });
