@@ -4,3 +4,4 @@ dist/
 .plugin-dev/
 .published/
 *.tgz
+.DS_Store
