@@ -44,9 +44,17 @@ export type NoteGraphDocumentParser = (
   document: PluginNoteGraphDocument,
 ) => ParsedNoteGraphDocument;
 
+/** The indexed fields of one note that derived views may read. */
+export interface IndexedNote {
+  readonly path: string;
+  readonly title: string;
+  readonly source: string;
+}
+
 interface IndexedDocument {
   path: string;
   title: string;
+  source: string;
   tags: string[];
   links: string[];
   omittedLinks: number;
@@ -101,6 +109,8 @@ export class NoteGraphIndex {
   private resolvedGraphBuilds = 0;
   private skippedCount = 0;
   private hostTruncated = false;
+  private revisionCount = 0;
+  private indexed = false;
 
   constructor(
     private readonly parseDocument: NoteGraphDocumentParser =
@@ -109,6 +119,49 @@ export class NoteGraphIndex {
 
   get resolvedGraphBuildCount(): number {
     return this.resolvedGraphBuilds;
+  }
+
+  /** Changes whenever the indexed notes or the host's completeness report change. */
+  get revision(): number {
+    return this.revisionCount;
+  }
+
+  /** False until the host has sent its first index request. */
+  get hasIndex(): boolean {
+    return this.indexed;
+  }
+
+  /** True when a host bound, a link bound, or a parse failure left links out. */
+  get incomplete(): boolean {
+    const graph = this.resolvedGraph();
+    return (
+      this.hostTruncated ||
+      this.skippedCount > 0 ||
+      linksOmitted(graph) ||
+      graph.documents.some((document) => document.parseError)
+    );
+  }
+
+  /** Indexed notes in path order. */
+  notes(): readonly IndexedNote[] {
+    return this.resolvedGraph().documents;
+  }
+
+  /** The note at `path`, or at its only case-insensitive match. */
+  note(path: string): IndexedNote | null {
+    const resolved = resolveActivePath(path, this.resolvedGraph().paths);
+    return resolved === null ? null : (this.documents.get(resolved) ?? null);
+  }
+
+  /** Paths of the notes that link to `path`, in path order. */
+  backlinkPaths(path: string): string[] {
+    const sources: string[] = [];
+    for (const [source, target] of this.resolvedGraph().edges) {
+      if (target === path) {
+        sources.push(source);
+      }
+    }
+    return sources;
   }
 
   index(request: PluginNoteGraphIndexRequest): void {
@@ -126,6 +179,15 @@ export class NoteGraphIndex {
     if (graphChanged) {
       this.resolvedGraphCache = null;
     }
+    if (
+      graphChanged ||
+      !this.indexed ||
+      this.skippedCount !== request.skippedCount ||
+      this.hostTruncated !== request.truncated
+    ) {
+      this.revisionCount += 1;
+    }
+    this.indexed = true;
     this.skippedCount = request.skippedCount;
     this.hostTruncated = request.truncated;
   }
@@ -193,9 +255,7 @@ export class NoteGraphIndex {
       .map(([sourceId, targetId]) => ({ sourceId, targetId }));
     const nodeTruncated = matchingNotes > selected.length;
     const edgeTruncated = availableEdges.length > edges.length;
-    const linkTruncated =
-      graph.omittedResolvedLinks > 0 ||
-      graph.documents.some((document) => document.omittedLinks > 0);
+    const linkTruncated = linksOmitted(graph);
     const notices = this.modelNotices({
       graph,
       request,
@@ -252,6 +312,7 @@ export class NoteGraphIndex {
     return {
       path: document.path,
       title: document.title,
+      source: document.source,
       tags: [...document.tags],
       links: parsed.links.slice(0, MAX_RAW_LINKS_PER_NOTE),
       omittedLinks:
@@ -1009,7 +1070,7 @@ function nodeStart(node: MarkdownNode): number {
   return node.position?.start.offset ?? Number.POSITIVE_INFINITY;
 }
 
-function frontmatterLength(source: string): number {
+export function frontmatterLength(source: string): number {
   const yaml = source.match(
     /^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/,
   );
@@ -1023,7 +1084,7 @@ function frontmatterLength(source: string): number {
   );
 }
 
-function normalizedReference(identifier: string): string {
+export function normalizedReference(identifier: string): string {
   return identifier.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
@@ -1090,6 +1151,13 @@ function localLinkCandidate(
   }
   const candidate = normalized.join("/");
   return candidate || null;
+}
+
+function linksOmitted(graph: ResolvedGraph): boolean {
+  return (
+    graph.omittedResolvedLinks > 0 ||
+    graph.documents.some((document) => document.omittedLinks > 0)
+  );
 }
 
 function createAvailablePaths(paths: string[]): AvailablePaths {
@@ -1246,7 +1314,7 @@ function hasUriScheme(value: string): boolean {
   return /^[a-z][a-z0-9+.-]*:/i.test(value);
 }
 
-function noticePath(path: string): string {
+export function noticePath(path: string): string {
   return path.length <= MAX_NOTICE_PATH_LENGTH
     ? path
     : `${path.slice(0, MAX_NOTICE_PATH_LENGTH - 1)}…`;

@@ -33,6 +33,44 @@ and its `denote-plugin` command. It produces a single self-contained worker
 bundle and a reproducible archive with fixed file modes, no timestamps, and LF
 text. The pinned Vite and Rolldown versions keep archive bytes stable.
 
+## How it works
+
+`src/index.ts` registers one Note graph provider. Denote sends it bounded index
+requests and graph queries. `src/noteGraph.ts` parses each supplied note when
+it is indexed, resolves local links against the current path set, and answers
+each query from a cached resolved graph.
+
+Backlinks and unlinked mentions are derived from that same in-memory index, so
+nothing is read from the vault a second time:
+
+- `src/mentions.ts` takes backlinks from the resolved links and finds unlinked
+  mentions by searching every other note for the title and the file name stem
+  as whole words. It searches a lower-cased copy of the note text, derived once
+  per indexed note, in which frontmatter, code, links, images, reference
+  definitions, and web addresses are blanked out. Results and work are capped,
+  and every cap is reported.
+- `src/mentionsView.ts` renders the result as the plain-text **Backlinks**
+  sidebar view. It rebuilds after the query that ends an index update and when
+  the current note changes, and registers the view again only when its text
+  changed.
+- `src/currentNote.ts` tracks the current note from note events, because
+  plugins receive no focus event.
+
+The view needs the `sidebar` and `note-events` permissions. When an older
+approval lacks them, the graph still activates and the view is skipped.
+
+## Not yet possible
+
+- **Clickable backlinks and mentions.** A plugin sidebar view is plain text,
+  and the Note graph model has no field for per-note backlink or mention lists.
+  Showing clickable results inside the graph's own note list needs an additive
+  field on the Note graph model in the plugin SDK and matching rendering in the
+  Denote host.
+- **Backlinks that stay current while Note graph is closed.** The plugin reads
+  notes only through the Note graph index, which Denote updates only while a
+  Note graph view is open. Keeping Backlinks current in the background needs the
+  host to keep sending index updates while no graph view is open.
+
 ## Release
 
 Published versions are immutable. To release a change:
