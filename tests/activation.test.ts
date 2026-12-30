@@ -33,7 +33,7 @@ describe("Note graph plugin activation", () => {
     expect(plugin.manifest).toMatchObject({
       id: "denote.note-graph",
       name: "Note graph",
-      version: "0.2.0",
+      version: "0.2.1",
       license: "MIT",
       category: "knowledge-management",
       compatibility: {
